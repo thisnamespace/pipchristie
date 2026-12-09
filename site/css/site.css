@@ -332,6 +332,10 @@ figcaption {
 .praise {
   background: var(--peach);
 }
+/* sage-text is too faint on peach, so headings three there are emerald */
+.praise h3 {
+  color: var(--emerald);
+}
 .lead-quote {
   margin: 0 0 clamp(3rem, 7vw, 5rem);
 }
@@ -377,7 +381,7 @@ figcaption {
 div.portrait {
   display: grid;
   place-items: center;
-  color: var(--sage-text);
+  color: var(--emerald);
   font-size: 0.95rem;
   text-align: center;
   padding: 2rem;
@@ -500,6 +504,16 @@ div.portrait {
   .work-list.compact .work-item {
     grid-template-columns: minmax(0, 1fr) 15rem;
   }
+}
+
+/* Holding page: one screen tall, footer at the bottom */
+.holding-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.holding-page main {
+  flex: 1;
 }
 
 /* Phones */

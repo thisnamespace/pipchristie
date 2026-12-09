@@ -1,0 +1,39 @@
+name: Check the site
+
+# On every push and pull request: install, audit what runs on the live site,
+# then start the real server and check every page for accessibility problems,
+# broken links, missing files and console errors, on a desktop and a phone.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Read-only: nothing here writes to the repository.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check the site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # Actions are pinned to exact commits; the comment gives the release.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Known vulnerabilities in what runs on the site
+        run: npm audit --omit=dev --audit-level=high
+      - name: Install Chrome for the checks
+        run: npx playwright install --with-deps chromium
+      - run: npm run check
