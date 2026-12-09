@@ -32,4 +32,10 @@ npm install
 npm run dev     # the site on http://localhost:3000
 ```
 
+```bash
+npm run check   # every page on a desktop and a phone: accessibility, links, missing files
+```
+
+GitHub runs the same check on every push and pull request.
+
 Railway runs `npm start`, which serves `site/` with the settings in `serve.json`: clean addresses (`/about` rather than `/about.html`), caching and security headers. Any address that doesn't exist gets `404.html`.

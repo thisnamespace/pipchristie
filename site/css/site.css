@@ -332,6 +332,10 @@ figcaption {
 .praise {
   background: var(--peach);
 }
+/* sage-text is too faint on peach, so headings three there are emerald */
+.praise h3 {
+  color: var(--emerald);
+}
 .lead-quote {
   margin: 0 0 clamp(3rem, 7vw, 5rem);
 }
@@ -377,7 +381,7 @@ figcaption {
 div.portrait {
   display: grid;
   place-items: center;
-  color: var(--sage-text);
+  color: var(--emerald);
   font-size: 0.95rem;
   text-align: center;
   padding: 2rem;
