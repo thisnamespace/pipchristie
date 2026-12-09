@@ -19,6 +19,15 @@ The header, footer and contact section are repeated on every page. If you change
 
 Asking Claude works too: say which page and what you'd like changed.
 
+## Holding page
+
+While the new site is being finished, Home, About and Writing can all show a single holding page instead (`site/holding.html`). It's switched on by a variable on the Railway service:
+
+- **Holding page on:** set `SERVE_CONFIG` to `serve.holding.json`.
+- **Full site on:** delete the `SERVE_CONFIG` variable.
+
+Railway redeploys when the variable changes. Nothing in the code needs to change. Unknown addresses get the 404 page either way.
+
 ## Look and feel
 
 All the colours, fonts and spacing live in `site/css/site.css`. They match the Pip Christie design system in Claude, which also holds the voice and copy guide. Use the class names from either place so new pages match the rest of the site.

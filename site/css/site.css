@@ -506,6 +506,16 @@ div.portrait {
   }
 }
 
+/* Holding page: one screen tall, footer at the bottom */
+.holding-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.holding-page main {
+  flex: 1;
+}
+
 /* Phones */
 @media (max-width: 40rem) {
   .site-header .logo img {

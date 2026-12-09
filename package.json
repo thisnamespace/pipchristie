@@ -3,8 +3,8 @@
   "private": true,
   "description": "Pip Christie's website: plain HTML and CSS, served by serve on Railway.",
   "scripts": {
-    "start": "serve site -c ../serve.json -l tcp://0.0.0.0:${PORT:-3000}",
-    "dev": "serve site -c ../serve.json -l 3000",
+    "start": "serve site -c ../${SERVE_CONFIG:-serve.json} -l tcp://0.0.0.0:${PORT:-3000}",
+    "dev": "serve site -c ../${SERVE_CONFIG:-serve.json} -l 3000",
     "check": "node scripts/check.mjs"
   },
   "dependencies": {
