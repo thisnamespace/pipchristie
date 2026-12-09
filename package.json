@@ -1,0 +1,15 @@
+{
+  "name": "pipchristie",
+  "private": true,
+  "description": "Pip Christie's website: plain HTML and CSS, served by serve on Railway.",
+  "scripts": {
+    "start": "serve site -c ../serve.json -l tcp://0.0.0.0:${PORT:-3000}",
+    "dev": "serve site -c ../serve.json -l 3000"
+  },
+  "dependencies": {
+    "serve": "14.2.4"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,535 @@
+/*
+  Pip Christie: one stylesheet for the whole site.
+  The values in :root match the Pip Christie design system (tokens.json),
+  and the classes below match its components. Change a colour here and
+  every page follows.
+*/
+
+/* Stand-in fonts until the Adobe Fonts kit is added:
+   Cormorant Garamond for Garamond Premier Pro, Figtree for Proxima Nova. */
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("../fonts/cormorant-garamond-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("../fonts/cormorant-garamond-latin-600-italic.woff2") format("woff2");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("../fonts/figtree-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("../fonts/figtree-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --emerald: #183a34;
+  --sage: #a1af97;
+  --sage-text: #5f6f56;
+  --peach: #fde5df;
+  --linen: #f9f6f1;
+  --latte: #e4d7c9;
+  --slate: #1b2023;
+  --space-xs: 0.5rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: 2.5rem;
+  --space-xl: 4rem;
+  --space-2xl: 6rem;
+  --space-section: 9rem;
+  --radius-none: 0;
+  --radius-soft: 0.5rem;
+  --radius-pill: 999px;
+  --measure: 34rem;
+  --page-width: 76rem;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+  --section-space: clamp(4.5rem, 11vw, 9rem);
+  --logo-width: 7.5rem;
+  --font-serif: "Garamond Premier Pro", "Cormorant Garamond", Garamond, Georgia, serif;
+  --font-sans: "Proxima Nova", Figtree, system-ui, sans-serif;
+  --font-script: "The Styled Edit", cursive;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--linen);
+  color: var(--slate);
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: var(--emerald);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--emerald);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  margin: 0;
+}
+h1,
+h2 {
+  font-weight: 700;
+  color: var(--emerald);
+}
+h1 {
+  font-size: clamp(3rem, 8.5vw, 6.75rem);
+  letter-spacing: 0.02em;
+  line-height: 0.92;
+}
+h2 {
+  font-size: clamp(2.1rem, 4.5vw, 3.25rem);
+  letter-spacing: 0.05em;
+  line-height: 1.05;
+}
+h3 {
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.6rem;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  color: var(--sage-text);
+}
+
+p {
+  margin: 0 0 1em;
+  max-width: var(--measure);
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  background: var(--emerald);
+  color: var(--linen);
+  padding: 0.5rem 1rem;
+  z-index: 10;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* SiteHeader */
+.site-header .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+  padding-block: var(--space-m);
+}
+.site-header .logo img {
+  width: var(--logo-width);
+  height: auto;
+}
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.site-nav a {
+  color: var(--slate);
+  text-decoration: none;
+  font-size: 1rem;
+}
+.site-nav a:hover,
+.site-nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-color: var(--sage);
+  text-decoration-thickness: 2px;
+}
+
+/* Button */
+.button {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.2;
+  padding: 0.85rem 1.6rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--emerald);
+  text-decoration: none;
+  background: var(--emerald);
+  color: var(--linen);
+}
+.button:hover {
+  background: var(--slate);
+  border-color: var(--slate);
+}
+.button.quiet {
+  background: transparent;
+  color: var(--emerald);
+}
+.button.quiet:hover {
+  background: var(--emerald);
+  color: var(--linen);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Hero: the headline crosses the sage disc, like the wordmark in the alternative logo */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(3rem, 9vw, var(--space-2xl)) var(--section-space);
+}
+.hero .wrap {
+  position: relative;
+}
+.hero .circle {
+  position: absolute;
+  z-index: 0;
+  width: clamp(17rem, 44vw, 34rem);
+  left: clamp(9rem, 30vw, 24rem);
+  top: -1.5rem;
+}
+.hero h1,
+.hero .intro {
+  position: relative;
+  z-index: 1;
+}
+.hero h1 {
+  max-width: 11ch;
+}
+.hero .intro {
+  margin-top: 2.25rem;
+  max-width: 31rem;
+  font-size: 1.2rem;
+}
+.hero .intro p {
+  margin-bottom: 1.75rem;
+}
+
+/* Section and SectionHeading */
+.section {
+  padding-block: var(--section-space);
+}
+.section-head {
+  margin-bottom: clamp(2rem, 5vw, 3.5rem);
+}
+.section-head::before {
+  content: "";
+  display: block;
+  width: 4.5rem;
+  height: 0.5rem;
+  background: var(--latte);
+  margin-bottom: var(--space-m);
+}
+.section-head h3 {
+  margin-top: 0.5rem;
+}
+.section-head p {
+  margin-top: var(--space-s);
+}
+
+/* WorkList */
+.work-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--latte);
+}
+.work-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4rem;
+  padding-block: 1.6rem;
+  border-bottom: 1px solid var(--latte);
+}
+.work-item .client {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  color: var(--emerald);
+  margin: 0;
+}
+.work-item .client a {
+  text-decoration: none;
+}
+.work-item .client a:hover {
+  text-decoration: underline;
+}
+.work-item .what {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--sage-text);
+  margin: 0;
+}
+.work-item .summary {
+  margin: 0.25rem 0 0;
+}
+@media (min-width: 52rem) {
+  .work-item {
+    grid-template-columns: 15rem 13rem minmax(0, 1fr);
+    gap: 2rem;
+    align-items: baseline;
+  }
+  .work-item .summary {
+    margin: 0;
+  }
+}
+
+/* Testimonial */
+figure {
+  margin: 0;
+}
+figcaption {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--emerald);
+}
+.praise {
+  background: var(--peach);
+}
+.lead-quote {
+  margin: 0 0 clamp(3rem, 7vw, 5rem);
+}
+.lead-quote blockquote {
+  margin: 0 0 1.25rem;
+}
+.lead-quote p {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(1.9rem, 4.2vw, 3.1rem);
+  line-height: 1.15;
+  color: var(--emerald);
+  max-width: 22ch;
+  margin: 0;
+}
+.quotes {
+  display: grid;
+  gap: 2.5rem;
+}
+@media (min-width: 48rem) {
+  .quotes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-xl);
+  }
+}
+.quotes blockquote {
+  margin: 0 0 var(--space-s);
+}
+.quotes blockquote p {
+  font-size: 1.05rem;
+}
+
+/* Portrait: the arch */
+.portrait {
+  width: 100%;
+  max-width: 24rem;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: var(--latte);
+  border-radius: 50% 50% var(--radius-soft) var(--radius-soft) / 38% 38% var(--radius-soft) var(--radius-soft);
+}
+div.portrait {
+  display: grid;
+  place-items: center;
+  color: var(--sage-text);
+  font-size: 0.95rem;
+  text-align: center;
+  padding: 2rem;
+}
+
+/* AboutShort: portrait beside text */
+.about-short .wrap {
+  display: grid;
+  gap: 2.5rem;
+}
+@media (min-width: 52rem) {
+  .about-short .wrap {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 5rem;
+    align-items: start;
+  }
+}
+.about-short h3 {
+  margin: 0.5rem 0 1.5rem;
+}
+
+/* ContactBand */
+.contact {
+  background: var(--emerald);
+  color: var(--linen);
+}
+.contact .wrap {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+}
+@media (min-width: 52rem) {
+  .contact .wrap {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+.contact h2 {
+  color: var(--linen);
+  margin-bottom: 1.25rem;
+}
+.contact a:not(.button) {
+  color: var(--linen);
+}
+.contact :focus-visible {
+  outline-color: var(--linen);
+}
+.contact .button {
+  background: var(--linen);
+  border-color: var(--linen);
+  color: var(--emerald);
+}
+.contact .button:hover {
+  background: var(--sage);
+  border-color: var(--sage);
+}
+.contact .ring {
+  width: clamp(8rem, 18vw, 13rem);
+}
+
+/* SiteFooter */
+.site-footer {
+  background: var(--slate);
+  color: var(--latte);
+  font-size: 0.95rem;
+  padding-block: 2.5rem;
+}
+.site-footer .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+.site-footer p {
+  margin: 0;
+}
+.site-footer a {
+  color: var(--linen);
+}
+.site-footer :focus-visible {
+  outline-color: var(--linen);
+}
+
+/* Pairs: short questions and answers, two columns on wide screens */
+.pairs {
+  display: grid;
+  gap: 2rem 4rem;
+}
+@media (min-width: 48rem) {
+  .pairs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.pairs h3 {
+  font-size: 1.35rem;
+  margin-bottom: 0.5rem;
+}
+.pairs p {
+  margin: 0;
+}
+
+/* Group title: an italic h3 above a list, inside a section */
+.group-title {
+  margin: 3.5rem 0 1.5rem;
+}
+.section-head + .group-title {
+  margin-top: 0;
+}
+
+/* A page whose h1 sits beside the portrait, as on About */
+.about-short h1 {
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  line-height: 1;
+}
+.about-short h1 + h3 {
+  margin-top: 1rem;
+}
+
+/* Compact list: a title and one detail, for lists with no summary (Writing) */
+@media (min-width: 52rem) {
+  .work-list.compact .work-item {
+    grid-template-columns: minmax(0, 1fr) 15rem;
+  }
+}
+
+/* Phones */
+@media (max-width: 40rem) {
+  .site-header .logo img {
+    width: 5.5rem;
+  }
+  .site-nav ul {
+    gap: 0.25rem 1rem;
+  }
+  .site-nav a {
+    font-size: 0.95rem;
+  }
+  .hero .circle {
+    width: 15rem;
+    left: auto;
+    right: -4rem;
+    top: -2rem;
+  }
+  .portrait {
+    max-width: 17rem;
+  }
+  .contact .ring {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
