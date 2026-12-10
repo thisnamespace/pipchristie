@@ -506,14 +506,55 @@ div.portrait {
   }
 }
 
-/* Holding page: one screen tall, footer at the bottom */
+/* Holding page: everything fits on one screen. The headline and spacing
+   scale with the screen height as well as its width, and the content sits
+   in the middle of the space between header and footer. */
 .holding-page {
   min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
 }
 .holding-page main {
   flex: 1;
+  display: flex;
+  align-items: center;
+}
+.holding-page .site-header .wrap {
+  padding-block: clamp(0.75rem, 2.5vh, 1.5rem);
+}
+.holding-page .hero {
+  width: 100%;
+  padding-block: clamp(1rem, 4vh, 3rem);
+}
+.holding-page .hero .circle {
+  width: clamp(14rem, min(40vw, 62vh), 34rem);
+  top: 50%;
+  transform: translateY(-50%);
+}
+@media (max-width: 40rem) {
+  .holding-page .hero .circle {
+    width: 10rem;
+    top: -0.5rem;
+    right: -3rem;
+    transform: none;
+  }
+}
+.holding-page .hero h1 {
+  max-width: 14ch;
+  font-size: clamp(2.4rem, min(7.5vw, 10.5vh), 6.75rem);
+}
+.holding-page .hero .intro {
+  margin-top: clamp(1rem, 3vh, 2rem);
+}
+.holding-page .hero .intro p {
+  margin-bottom: 0.75em;
+}
+.holding-page .hero .intro p:last-of-type {
+  margin-bottom: clamp(1rem, 3vh, 1.75rem);
+}
+.holding-page .site-footer {
+  padding-block: clamp(1rem, 2.5vh, 1.75rem);
 }
 
 /* Phones */
