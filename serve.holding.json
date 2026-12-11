@@ -58,6 +58,10 @@
     {
       "source": "/writing",
       "destination": "/holding.html"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/sitemap-holding.xml"
     }
   ]
 }

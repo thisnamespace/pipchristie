@@ -19,6 +19,12 @@ The header, footer and contact section are repeated on every page. If you change
 
 Asking Claude works too: say which page and what you'd like changed.
 
+### Adding a page
+
+1. Copy an existing page in `site/`, rename it and change the words.
+2. In its `<head>`, change the `canonical` line to the page's address, for example `https://pipchristie.com/new-page`.
+3. Add the same address to `site/sitemap-full.xml`, so Google finds the page.
+
 ## Holding page
 
 While the new site is being finished, Home, About and Writing can all show a single holding page instead (`site/holding.html`). It's switched on by a variable on the Railway service:
@@ -27,6 +33,8 @@ While the new site is being finished, Home, About and Writing can all show a sin
 - **Full site on:** delete the `SERVE_CONFIG` variable.
 
 Railway redeploys when the variable changes. Nothing in the code needs to change. Unknown addresses get the 404 page either way.
+
+Search engines find the pages through `/sitemap.xml`, which `site/robots.txt` points to. With the holding page on, it lists only the homepage (`site/sitemap-holding.xml`). With the full site on, it lists every page (`site/sitemap-full.xml`). Each page also has a `canonical` line, which tells Google that `pipchristie.com` is the main address, not `www.pipchristie.com`.
 
 ## Look and feel
 
