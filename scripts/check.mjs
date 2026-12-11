@@ -3,7 +3,8 @@
 // accessibility problem, a broken internal link, a missing file or a console
 // error. It does this twice: once for the full site, and once in holding mode
 // (SERVE_CONFIG=serve.holding.json), where Home, About and Writing show the
-// holding page. Run with `npm run check`.
+// holding page. It also checks that each page names its canonical address and
+// that the sitemap lists the right pages for the mode. Run with `npm run check`.
 import { spawn } from "node:child_process";
 import { chromium } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
@@ -13,13 +14,24 @@ const SCREENS = [
   { name: "desktop", width: 1440, height: 900 },
   { name: "phone", width: 390, height: 844 },
 ];
+const SITE = "https://pipchristie.com";
 const MODES = [
-  { name: "full site", port: 4321, env: {}, expect: { "/": "Words for a more equal world" } },
+  {
+    name: "full site",
+    port: 4321,
+    env: {},
+    expect: { "/": "Words for a more equal world" },
+    canonical: (path) => SITE + path,
+    sitemap: PAGES,
+  },
   {
     name: "holding",
     port: 4322,
     env: { SERVE_CONFIG: "serve.holding.json" },
     expect: { "/": "Something new is brewing", "/about": "Something new is brewing" },
+    // About and Writing show the holding page, so they all point at the homepage.
+    canonical: () => `${SITE}/`,
+    sitemap: ["/"],
   },
 ];
 
@@ -73,6 +85,11 @@ try {
             report(where, `expected the heading "${mode.expect[path]}", got "${h1}"`);
           }
 
+          const canonical = await page.getAttribute('link[rel="canonical"]', "href");
+          if (canonical !== mode.canonical(path)) {
+            report(where, `expected the canonical address ${mode.canonical(path)}, got ${canonical}`);
+          }
+
           const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
           for (const v of scan.violations) {
             report(where, `${v.id}: ${v.help} (${v.nodes.length}) ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
@@ -93,6 +110,17 @@ try {
         if (!res.ok) report(`${mode.name} links`, `${link} returned ${res.status}`);
       }
       linkCount += links.size;
+
+      const sitemap = await fetch(`${base}/sitemap.xml`);
+      const listed = [...(await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+      const wanted = mode.sitemap.map((path) => SITE + path);
+      if (!sitemap.ok || !sitemap.headers.get("content-type")?.includes("xml")) {
+        report(`${mode.name} sitemap`, `/sitemap.xml returned ${sitemap.status} ${sitemap.headers.get("content-type")}`);
+      } else if (listed.join(" ") !== wanted.join(" ")) {
+        report(`${mode.name} sitemap`, `expected ${wanted.join(", ")}, got ${listed.join(", ")}`);
+      }
+      const robots = await (await fetch(`${base}/robots.txt`)).text();
+      if (!robots.includes(`Sitemap: ${SITE}/sitemap.xml`)) report(`${mode.name} robots.txt`, "no Sitemap line");
 
       // The hacked WordPress site served spam pages like this one: they must be gone.
       const missing = await fetch(`${base}/marketplace/detail/M092000488.shtm`);

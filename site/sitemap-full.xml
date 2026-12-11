@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Served as /sitemap.xml for the full site (serve.json). The real pages, for search engines: add a line when you add a page. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://pipchristie.com/</loc></url>
+  <url><loc>https://pipchristie.com/about</loc></url>
+  <url><loc>https://pipchristie.com/writing</loc></url>
+</urlset>
