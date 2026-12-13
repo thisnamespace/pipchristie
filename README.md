@@ -1,6 +1,6 @@
 # pipchristie.com
 
-Pip Christie's website. Plain HTML and one stylesheet: no framework and no build step. What's in these files is exactly what goes live.
+Pip Christie's website. Plain HTML and one stylesheet, with no framework. The pages in `site/` go live as they are written.
 
 ## Changing the site
 
@@ -51,8 +51,28 @@ npm run dev     # the site on http://localhost:3000
 
 ```bash
 npm run check   # every page on a desktop and a phone: accessibility, links, missing files
+npm run build   # writes dist/, the folder a static host serves
 ```
 
 GitHub runs the same check on every push and pull request.
 
+## Hosting
+
+Railway can host the site in two ways. Both read `serve.json`, and both switch the holding page with `SERVE_CONFIG`.
+
+### As a server
+
 Railway runs `npm start`, which serves `site/` with the settings in `serve.json`: clean addresses (`/about` rather than `/about.html`), caching and security headers. Any address that doesn't exist gets `404.html`.
+
+### As a static Website
+
+No server runs. Railway runs `npm run build` and serves `dist/` from its CDN. The build copies `site/` into `dist/`, then turns the settings into things a static host reads:
+
+- The caching and security headers go into `dist/_headers`.
+- `sitemap.xml` becomes a real file, a copy of the right sitemap for the mode.
+- With the holding page on, `index.html`, `about.html` and `writing.html` are copies of `holding.html`, so the unfinished pages are not uploaded.
+- Clean addresses come from `vercel.json`, which Railway also reads.
+
+On the Railway service, set **Website type** to *Static site* and **Output directory** to `dist`. Left on *Detected*, Railway may see `npm start` and run a server instead.
+
+`npm run check` builds `dist/` in both modes and compares it with the server: each file must hold the same bytes and get the same headers.

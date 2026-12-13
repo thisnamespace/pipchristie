@@ -4,8 +4,15 @@
 // error. It does this twice: once for the full site, and once in holding mode
 // (SERVE_CONFIG=serve.holding.json), where Home, About and Writing show the
 // holding page. It also checks that each page names its canonical address and
-// that the sitemap lists the right pages for the mode. Run with `npm run check`.
-import { spawn } from "node:child_process";
+// that the sitemap lists the right pages for the mode.
+//
+// Last, in each mode it runs `npm run build` and compares dist/, the folder a
+// static host serves, with what the server just sent: every file must hold the
+// same bytes, and dist/_headers must give each one the same headers. So the
+// site behaves the same whichever way it is hosted. Run with `npm run check`.
+import { execFileSync, spawn } from "node:child_process";
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
 import { chromium } from "playwright";
 import { AxeBuilder } from "@axe-core/playwright";
 
@@ -58,9 +65,79 @@ async function startServer(port, env) {
   throw new Error(`The server did not start on port ${port}`);
 }
 
+/** The address a file in dist/ is reached at: index.html is "/" and about.html is "/about". */
+const addressFor = (file) => (file === "/index.html" ? "/" : file.replace(/\.html$/, ""));
+
+/**
+ * Reads dist/_headers the way Railway does: the first block whose address
+ * matches is used and no other, and an address ending in * matches anything
+ * that starts with the part before it.
+ */
+function readHeaderRules(text) {
+  const rules = [];
+  for (const line of text.split("\n")) {
+    if (!line.trim()) continue;
+    if (!line.startsWith(" ")) {
+      rules.push({ address: line.trim(), headers: new Map() });
+    } else {
+      const colon = line.indexOf(":");
+      rules.at(-1).headers.set(line.slice(0, colon).trim().toLowerCase(), line.slice(colon + 1).trim());
+    }
+  }
+  const matches = (rule, file) =>
+    rule.address.endsWith("*") ? file.startsWith(rule.address.slice(0, -1)) : rule.address === file;
+  return (file) => rules.find((rule) => matches(rule, file))?.headers ?? new Map();
+}
+
+/** Builds dist/ for this mode and compares it with the running server. Returns how many files it compared. */
+async function checkStaticBuild(mode, base) {
+  const where = `${mode.name} static build`;
+  execFileSync("node", ["scripts/build.mjs"], { env: { ...process.env, ...mode.env }, stdio: "ignore" });
+  const dist = path.resolve("dist");
+  const files = (await readdir(dist, { recursive: true, withFileTypes: true }))
+    .filter((entry) => entry.isFile())
+    .map((entry) => `/${path.relative(dist, path.join(entry.parentPath, entry.name)).split(path.sep).join("/")}`)
+    .filter((file) => file !== "/_headers");
+  const headersFor = readHeaderRules(await readFile(path.join(dist, "_headers"), "utf8"));
+  // Every header the server's settings name is compared, including one dist/_headers left out.
+  const settings = JSON.parse(await readFile(mode.env.SERVE_CONFIG ?? "serve.json", "utf8"));
+  const names = new Set(settings.headers.flatMap((rule) => rule.headers.map((header) => header.key.toLowerCase())));
+
+  // The loop below starts from the files in dist/, so it cannot see one that is missing.
+  for (const address of [...PAGES, "/sitemap.xml", "/robots.txt"]) {
+    const file = address === "/" ? "/index.html" : path.extname(address) ? address : `${address}.html`;
+    if (!files.includes(file)) report(where, `dist${file} is missing, so ${address} would not be found`);
+  }
+
+  for (const file of files) {
+    const res = await fetch(base + addressFor(file));
+    const served = Buffer.from(await res.arrayBuffer());
+    if (!res.ok) {
+      report(where, `the server returned ${res.status} for ${addressFor(file)}`);
+    } else if (!served.equals(await readFile(path.join(dist, file)))) {
+      report(where, `dist${file} is not what the server sends for ${addressFor(file)}`);
+    }
+    const wanted = headersFor(file);
+    for (const name of names) {
+      const sent = res.headers.get(name);
+      if (sent !== (wanted.get(name) ?? null)) {
+        report(where, `${file}: the server sends ${name}: ${sent}, dist/_headers gives ${wanted.get(name) ?? "nothing"}`);
+      }
+    }
+  }
+
+  // A static host shows 404.html for an address it has no file for.
+  const missing = await fetch(`${base}/no-such-page`);
+  if (!Buffer.from(await missing.arrayBuffer()).equals(await readFile(path.join(dist, "404.html")))) {
+    report(where, "dist/404.html is not the page the server sends for an unknown address");
+  }
+  return files.length;
+}
+
 // CHROME_PATH lets the check run where Playwright's own browser download is blocked.
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 let linkCount = 0;
+let builtCount = 0;
 
 try {
   for (const mode of MODES) {
@@ -128,6 +205,8 @@ try {
       if (missing.status !== 404 || !body.includes("Hold my coffee")) {
         report(`${mode.name} 404`, "an unknown address should return 404 with the custom page");
       }
+
+      builtCount += await checkStaticBuild(mode, base);
     } finally {
       stop();
     }
@@ -141,5 +220,6 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `All clear: ${PAGES.length} pages on ${SCREENS.length} screen sizes in ${MODES.length} modes, ${linkCount} internal links.`,
+  `All clear: ${PAGES.length} pages on ${SCREENS.length} screen sizes in ${MODES.length} modes, ${linkCount} internal links, ` +
+    `${builtCount} files in the static build the same as the server sends them.`,
 );
