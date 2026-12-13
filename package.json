@@ -1,10 +1,11 @@
 {
   "name": "pipchristie",
   "private": true,
-  "description": "Pip Christie's website: plain HTML and CSS, served by serve on Railway.",
+  "description": "Pip Christie's website: plain HTML and CSS, hosted on Railway.",
   "scripts": {
     "start": "serve site -c ../${SERVE_CONFIG:-serve.json} -l tcp://0.0.0.0:${PORT:-3000}",
     "dev": "serve site -c ../${SERVE_CONFIG:-serve.json} -l 3000",
+    "build": "node scripts/build.mjs",
     "check": "node scripts/check.mjs"
   },
   "dependencies": {
