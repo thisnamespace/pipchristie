@@ -32,7 +32,7 @@ While the new site is being finished, Home, About and Writing can all show a sin
 - **Holding page on:** set `SERVE_CONFIG` to `serve.holding.json`.
 - **Full site on:** delete the `SERVE_CONFIG` variable.
 
-Railway redeploys when the variable changes. Nothing in the code needs to change. Unknown addresses get the 404 page either way.
+The build reads the variable, so deploy after changing it. Nothing in the code needs to change. Unknown addresses get the 404 page either way.
 
 Search engines find the pages through `/sitemap.xml`, which `site/robots.txt` points to. With the holding page on, it lists only the homepage (`site/sitemap-holding.xml`). With the full site on, it lists every page (`site/sitemap-full.xml`). Each page also has a `canonical` line, which tells Google that `pipchristie.com` is the main address, not `www.pipchristie.com`.
 
@@ -58,21 +58,15 @@ GitHub runs the same check on every push and pull request.
 
 ## Hosting
 
-Railway can host the site in two ways. Both read `serve.json`, and both switch the holding page with `SERVE_CONFIG`.
-
-### As a server
-
-Railway runs `npm start`, which serves `site/` with the settings in `serve.json`: clean addresses (`/about` rather than `/about.html`), caching and security headers. Any address that doesn't exist gets `404.html`.
-
-### As a static Website
-
-No server runs. Railway runs `npm run build` and serves `dist/` from its CDN. The build copies `site/` into `dist/`, then turns the settings into things a static host reads:
+The live site is a static Website on Railway: no server runs. Railway runs `npm run build` and serves `dist/` from its CDN, and the files are stored in Amsterdam. The build copies `site/` into `dist/`, then turns the settings in `serve.json` (or the file `SERVE_CONFIG` names) into things a static host reads:
 
 - The caching and security headers go into `dist/_headers`.
 - `sitemap.xml` becomes a real file, a copy of the right sitemap for the mode.
 - With the holding page on, `index.html`, `about.html` and `writing.html` are copies of `holding.html`, so the unfinished pages are not uploaded.
 - Clean addresses come from `vercel.json`, which Railway also reads.
 
-On the Railway service, set **Website type** to *Static site* and **Output directory** to `dist`. Left on *Detected*, Railway may see `npm start` and run a server instead.
+The Railway service's settings: build command `npm run build`, no custom start command, **Website type** *Static site* and **Output directory** `dist`. Website type must stay *Static site*: on *Detected*, Railway sees the `start` script in `package.json` and runs a server.
 
-`npm run check` builds `dist/` in both modes and compares it with the server: each file must hold the same bytes and get the same headers.
+`npm start` still serves `site/` with `serve`, as the site ran before 13 December 2026. `npm run check` uses it as the reference: it builds `dist/` in both modes and checks each file holds the same bytes and gets the same headers as `serve` sends.
+
+If the static site ever has to go back to a server, set Website type to *Server* and the start command to `npm start`.
